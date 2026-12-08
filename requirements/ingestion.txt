@@ -1,0 +1,5 @@
+# Image ingestion : telechargement TLC + simulateur de flux (replay)
+-r base.txt
+confluent-kafka==2.5.3
+requests==2.32.3
+tqdm==4.66.5

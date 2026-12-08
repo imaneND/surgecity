@@ -1,0 +1,29 @@
+{
+  "name": "surgecity-oltp",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres-oltp",
+    "database.port": "5432",
+    "database.user": "debezium",
+    "database.password": "__FROM_ENV__",
+    "database.dbname": "surgecity_oltp",
+    "topic.prefix": "cdc",
+    "table.include.list": "public.drivers,public.passengers,public.bookings",
+    "column.exclude.list": "public.drivers.full_name,public.drivers.email,public.drivers.phone,public.drivers.licence_no,public.passengers.full_name,public.passengers.email,public.passengers.phone",
+    "slot.name": "surgecity_slot",
+    "publication.name": "dbz_publication",
+    "publication.autocreate.mode": "disabled",
+    "snapshot.mode": "initial",
+    "time.precision.mode": "connect",
+    "decimal.handling.mode": "double",
+    "topic.creation.default.replication.factor": 1,
+    "topic.creation.default.partitions": 3,
+    "topic.creation.default.cleanup.policy": "delete",
+    "tombstones.on.delete": "false",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false"
+  }
+}

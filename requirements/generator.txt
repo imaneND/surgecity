@@ -1,0 +1,4 @@
+# Image generateur OLTP (PostgreSQL source du CDC)
+Faker==30.8.0
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1

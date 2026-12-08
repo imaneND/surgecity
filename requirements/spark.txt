@@ -1,0 +1,11 @@
+# Image Spark : traitements Bronze/Silver/Gold, qualité, ML, client MLflow
+-r base.txt
+pyspark==3.5.3
+delta-spark==3.2.0
+great-expectations==1.3.13
+mlflow-skinny==2.17.2
+boto3==1.35.36
+psycopg2-binary==2.9.10
+holidays==0.58
+requests==2.32.3
+setuptools<75  # fournit distutils si Python >= 3.12

@@ -1,0 +1,25 @@
+# Remplacer @B-github, @C-github par les identifiants GitHub : relecture demandée automatiquement
+/src/surgecity/silver_rules.py @imaneND
+/src/surgecity/quality.py @imaneND
+/ingestion/ @imaneND
+/generator/ @imaneND
+/spark_jobs/speed/bronze_silver.py @imaneND
+/spark_jobs/speed/stream_speed.py @imaneND
+/spark_jobs/batch/bronze_batch.py @imaneND
+/spark_jobs/batch/silver_batch.py @imaneND
+/compose/ingestion.yml @imaneND
+
+/src/surgecity/gold_logic.py @B-github
+/spark_jobs/ml/ @B-github
+/spark_jobs/batch/gold_*.py @B-github
+/spark_jobs/batch/cube_demand.sql @B-github
+/spark_jobs/speed/gold_speed.py @B-github
+/compose/processing.yml @B-github
+
+/airflow/ @C-github
+/governance/ @C-github
+/infra/ @C-github
+/docker/ @C-github
+/compose/orchestration.yml @C-github
+/compose/serving.yml @C-github
+/.github/ @C-github

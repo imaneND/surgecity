@@ -1,0 +1,51 @@
+
+# TRAITEMENT (rôle B) : cluster Spark standalone + client de jobs + speed layer.
+x-spark: &spark
+  build: {context: ., dockerfile: docker/spark/Dockerfile}
+  image: surgecity-spark:latest
+  environment: &spark-env
+    MINIO_ENDPOINT: http://minio:9000
+    SPARK_S3_ACCESS_KEY: ${SPARK_S3_ACCESS_KEY}
+    SPARK_S3_SECRET_KEY: ${SPARK_S3_SECRET_KEY}
+    KAFKA_BOOTSTRAP: kafka:9092
+    SERVING_PG_HOST: postgres-meta
+    SERVING_PG_PASSWORD: ${SERVING_PG_PASSWORD}
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    PII_SALT: ${PII_SALT}
+    TRAIN_CUTOFF: ${TRAIN_CUTOFF}
+    DATA_DIR: /opt/surgecity/data/raw
+  volumes:
+    - .:/opt/surgecity
+    - ivy_cache:/opt/ivy
+
+services:
+  spark-master:
+    <<: *spark
+    container_name: surgecity-spark-master
+    command: ["spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
+    ports: ["8080:8080", "7077:7077"]
+
+  spark-worker:
+    <<: *spark
+    command: ["spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077",
+               "--cores", "4", "--memory", "6g", "--webui-port", "8081"]
+    depends_on: [spark-master]
+    deploy:
+      resources:
+        limits: {memory: 7g}
+
+  # Conteneur "client" : les jobs batch/ML sont lancés ici (à la main ou par Airflow).
+  spark-client:
+    <<: *spark
+    container_name: surgecity-spark-client
+    command: ["sleep", "infinity"]
+    depends_on: [spark-master, minio-init]
+
+  # Chemin SPEED : une application de streaming longue durée (5 requêtes).
+  spark-speed:
+    <<: *spark
+    container_name: surgecity-spark-speed
+    profiles: ["speed"]
+    command: ["/opt/surgecity/scripts/submit.sh", "/opt/surgecity/spark_jobs/speed/stream_speed.py"]
+    restart: unless-stopped
+    depends_on: [spark-master, kafka-init, minio-init, postgres-meta]

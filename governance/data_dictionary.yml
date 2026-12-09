@@ -1,0 +1,26 @@
+# Dictionnaire de données = source du catalogue (rôle C). Une entrée par table Delta.
+# pii: none | pseudonymised | restricted      retention_days: durée de conservation
+tables:
+  - {layer: bronze, table: tlc_trips_batch, owner: A, pii: none, retention_days: 365, description: "Courses TLC Yellow brutes (fichiers Parquet), sans perte"}
+  - {layer: bronze, table: tlc_trips_stream, owner: A, pii: none, retention_days: 30, description: "Messages JSON bruts Kafka tlc.trips + offsets"}
+  - {layer: bronze, table: cdc_raw, owner: A, pii: restricted, retention_days: 30, description: "Enveloppes Debezium brutes (colonnes d'identité exclues à la source)"}
+  - {layer: bronze, table: zones, owner: A, pii: none, retention_days: 365, description: "Référentiel zones TLC"}
+  - {layer: bronze, table: weather, owner: A, pii: none, retention_days: 365, description: "Météo horaire Open-Meteo"}
+  - {layer: bronze, table: calendar, owner: A, pii: none, retention_days: 365, description: "Jours fériés"}
+  - {layer: silver, table: trips_batch, owner: A, pii: none, retention_days: 365, description: "Courses nettoyées, typées, dédupliquées (chemin batch)"}
+  - {layer: silver, table: trips_speed, owner: A, pii: none, retention_days: 90, description: "Courses nettoyées (chemin speed)"}
+  - {layer: silver, table: zones, owner: A, pii: none, retention_days: 365, description: "Zones TLC typées avec arrondissement"}
+  - {layer: silver, table: weather, owner: A, pii: none, retention_days: 365, description: "Météo horaire typée"}
+  - {layer: silver, table: calendar, owner: A, pii: none, retention_days: 365, description: "Calendrier typé"}
+  - {layer: silver, table: bookings, owner: A, pii: pseudonymised, retention_days: 180, description: "Réservations (CDC), clés pseudonymisées"}
+  - {layer: silver, table: passengers, owner: A, pii: pseudonymised, retention_days: 180, description: "Passagers : clé pseudonymisée + tranche d'âge"}
+  - {layer: silver, table: drivers, owner: A, pii: pseudonymised, retention_days: 180, description: "Chauffeurs : clé pseudonymisée + zone d'attache"}
+  - {layer: quarantine, table: trips_batch, owner: A, pii: none, retention_days: 30, description: "Courses rejetées (batch) avec motif"}
+  - {layer: quarantine, table: trips_speed, owner: A, pii: none, retention_days: 30, description: "Courses rejetées (speed) avec motif"}
+  - {layer: gold, table: demand_batch, owner: B, pii: none, retention_days: 365, description: "Demande par zone et créneau 15 min (batch)"}
+  - {layer: gold, table: demand_speed, owner: B, pii: none, retention_days: 90, description: "Demande par zone et créneau 15 min (speed)"}
+  - {layer: gold, table: demand_serving, owner: B, pii: none, retention_days: 365, description: "Réconciliation Lambda batch + speed"}
+  - {layer: gold, table: features, owner: B, pii: none, retention_days: 365, description: "Features ML (lags, météo, calendrier) + labels"}
+  - {layer: gold, table: cube_demand, owner: B, pii: none, retention_days: 365, description: "Cube Spark SQL borough x heure x jour x météo"}
+  - {layer: gold, table: booking_kpis, owner: B, pii: none, retention_days: 365, description: "KPI réservations par zone et heure"}
+  - {layer: gold, table: predictions, owner: B, pii: none, retention_days: 90, description: "Prévisions +30 min, proba de tension, surge"}

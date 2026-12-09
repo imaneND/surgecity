@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: surgecity
+    folder: SurgeCity
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

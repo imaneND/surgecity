@@ -1,0 +1,7 @@
+import os
+ 
+SECRET_KEY = os.environ["SUPERSET_SECRET_KEY"]  # jamais en dur dans le dépôt
+SQLALCHEMY_DATABASE_URI = os.environ["SUPERSET_DB_URI"]
+WTF_CSRF_ENABLED = True
+ROW_LEVEL_SECURITY = True
+FEATURE_FLAGS = {"ENABLE_TEMPLATE_PROCESSING": False}

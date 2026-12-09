@@ -1,0 +1,19 @@
+apiVersion: 1
+datasources:
+  - name: Serving
+    uid: serving
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres-meta:5432
+    user: analyst_ro
+    jsonData:
+      database: serving
+      sslmode: disable
+      postgresVersion: 1600
+    secureJsonData:
+      password: ${ANALYST_DB_PASSWORD}
+  - name: Prometheus
+    uid: prom
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090

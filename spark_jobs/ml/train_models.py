@@ -27,7 +27,7 @@ from surgecity.config import TRAIN_CUTOFF, path
 from surgecity.gold_logic import FEATURE_COLS, prepare_model_input
 from surgecity.spark_session import get_spark
 
-DFS_TMP = os.getenv("MLFLOW_DFS_TMPDIR", "/tmp/mlflow/spark_tmp")
+DFS_TMP = os.getenv("MLFLOW_DFS_TMPDIR", "/opt/surgecity/data/mlflow_tmp")
 
 
 def load_split(spark, cutoff: str, label: str, sample: float):

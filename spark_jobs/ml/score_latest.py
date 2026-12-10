@@ -5,10 +5,13 @@ charge les modèles "champion" depuis le registre MLflow, applique la règle de 
 écrit Gold (predictions) et la couche de service (PostgreSQL).
 """
 
+import os
+import shutil
 from datetime import timedelta
 
 import mlflow
 import mlflow.spark
+from pyspark.ml import PipelineModel
 from pyspark.ml.functions import vector_to_array
 from pyspark.sql import functions as F
 
@@ -16,6 +19,17 @@ from surgecity import config, serving
 from surgecity.config import HORIZON_SLOTS, SLOT_MINUTES, path
 from surgecity.gold_logic import build_features, densify, prepare_model_input, surge_multiplier
 from surgecity.spark_session import get_spark
+
+DFS_TMP = os.getenv("MLFLOW_DFS_TMPDIR", "/opt/surgecity/data/mlflow_tmp")
+
+
+def load_champion(name: str) -> PipelineModel:
+    """Télécharge le modèle champion dans un dossier partagé driver/executors, puis le charge."""
+    dst = os.path.join(DFS_TMP, "score", name)
+    shutil.rmtree(dst, ignore_errors=True)
+    os.makedirs(dst, exist_ok=True)
+    local = mlflow.artifacts.download_artifacts(artifact_uri=f"models:/{name}@champion", dst_path=dst)
+    return PipelineModel.load("file://" + os.path.join(local, "sparkml"))
 
 
 def main() -> None:
@@ -32,8 +46,8 @@ def main() -> None:
     feat = build_features(dense, read("silver", "weather"), read("silver", "calendar"))
     latest = prepare_model_input(feat.filter(F.col("slot_start") == F.lit(t_max)))
 
-    reg = mlflow.spark.load_model(f"models:/{config.MODEL_NAME_DEMAND}@champion")
-    clf = mlflow.spark.load_model(f"models:/{config.MODEL_NAME_TENSION}@champion")
+    reg = load_champion(config.MODEL_NAME_DEMAND)
+    clf = load_champion(config.MODEL_NAME_TENSION)
     out = reg.transform(latest).select("zone", "slot_start", F.col("prediction").alias("pred_demand"))
     cls = clf.transform(latest).select("zone", vector_to_array("probability")[1].alias("tension_prob"))
     res = (

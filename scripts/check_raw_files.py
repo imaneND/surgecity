@@ -13,9 +13,9 @@ ap.add_argument("--root", default=os.getenv("DATA_DIR", "/opt/surgecity/data/raw
 a = ap.parse_args()
  
 missing = [
-    f"{a.root}/tlc/yellow/yellow_tripdata_{p:%Y-%m}.parquet"
+    f"{a.root}/tlc/yellow/yellow_tripdata_{p.strftime('%Y-%m')}.parquet"
     for p in pd.period_range(a.start, a.end, freq="M")
-    if not os.path.exists(f"{a.root}/tlc/yellow/yellow_tripdata_{p:%Y-%m}.parquet")
+    if not os.path.exists(f"{a.root}/tlc/yellow/yellow_tripdata_{p.strftime('%Y-%m')}.parquet")
 ]
 missing += [
     f"{a.root}/ref/{n}"

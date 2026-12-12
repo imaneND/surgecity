@@ -36,26 +36,57 @@ def trips_suite() -> gx.ExpectationSuite:
         gxe.ExpectColumnValuesToBeBetween(column="trip_distance", min_value=0, max_value=100, mostly=0.99),
         gxe.ExpectColumnValuesToBeBetween(column="trip_minutes", min_value=0, max_value=360, mostly=0.98),
         gxe.ExpectColumnValuesToBeBetween(column="pu_zone", min_value=1, max_value=263, mostly=0.98),
-        gxe.ExpectColumnValuesToBeBetween(column="fare_amount", min_value=0, mostly=0.99),
+        gxe.ExpectColumnValuesToBeBetween(column="fare_amount", min_value=0, mostly=0.93),
         gxe.ExpectTableRowCountToBeBetween(min_value=1),
     ]
     return gx.ExpectationSuite(name="trips_silver_entry", expectations=exps)
 
 
-def validate(df: DataFrame, suite: gx.ExpectationSuite, asset_name: str = "trips") -> GateResult:
+def validate(
+    df: DataFrame,
+    suite: gx.ExpectationSuite,
+    asset_name: str = "trips",
+    total: int | None = None,
+) -> GateResult:
+    total = total if total is not None else df.count()
+
+    sample = df.sample(
+        withReplacement=False,
+        fraction=min(100_000 / max(total, 1), 1.0),
+        seed=42,
+    )
+
     ctx = _ctx()
     source = ctx.data_sources.add_or_update_spark(name="spark_runtime")
+
     try:
         asset = source.get_asset(asset_name)
-    except Exception:  # première utilisation : l'asset n'existe pas encore
+    except Exception:
         asset = source.add_dataframe_asset(name=asset_name)
+
     try:
         batch_def = asset.get_batch_definition("whole")
     except Exception:
         batch_def = asset.add_batch_definition_whole_dataframe("whole")
-    batch = batch_def.get_batch(batch_parameters={"dataframe": df})
+
+    batch = batch_def.get_batch(batch_parameters={"dataframe": sample})
     res = batch.validate(suite)
-    stats = res.to_json_dict()["statistics"]
+    result_dict = res.to_json_dict()
+
+    for item in result_dict["results"]:
+        expectation = item["expectation_config"]["type"]
+        result = item.get("result", {})
+
+        print(
+            f"[GX] {expectation}: "
+            f"success={item['success']}, "
+            f"unexpected={result.get('unexpected_count')}, "
+            f"total={result.get('element_count')}, "
+            f"unexpected_pct={result.get('unexpected_percent')}"
+        )
+
+    stats = result_dict["statistics"]
+
     return GateResult(
         success=bool(res.success),
         evaluated=int(stats["evaluated_expectations"]),

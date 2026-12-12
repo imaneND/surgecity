@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 # Soumet un job PySpark au cluster standalone : scripts/submit.sh spark_jobs/batch/silver_batch.py --start 2025-01 --end 2025-10
 set -euo pipefail
@@ -11,7 +10,7 @@ exec spark-submit \
   --conf spark.driver.host="$(hostname -i)" \
   --conf spark.driver.bindAddress=0.0.0.0 \
   --conf spark.cores.max="${SPARK_CORES_MAX:-2}" \
-  --conf spark.executor.memory="${SPARK_EXECUTOR_MEMORY:-2g}" \
-  --conf spark.driver.memory="${SPARK_DRIVER_MEMORY:-1g}" \
+  --executor-memory "${SPARK_EXECUTOR_MEMORY:-1g}" \
+  --driver-memory "${SPARK_DRIVER_MEMORY:-4g}" \
   --conf spark.sql.adaptive.enabled=true \
   "$JOB" "$@"

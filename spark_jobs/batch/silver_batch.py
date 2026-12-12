@@ -24,7 +24,7 @@ def silver_trips(spark, start: str, end: str) -> None:
     typed = with_reject_reason(type_trips(bronze)).cache()
     total = typed.count()
 
-    gate = validate(typed, trips_suite())  # contrôle GX à l'entrée de Silver
+    gate = validate(typed, trips_suite(), total=total)    
     invalid = typed.filter(F.col("reject_reason").isNotNull())
     rejected = invalid.count()
     print(f"[silver] GX success={gate.success} ({gate.success_pct:.1f} %) rejets={rejected}/{total}")

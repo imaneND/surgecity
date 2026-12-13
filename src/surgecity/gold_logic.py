@@ -102,15 +102,35 @@ def build_features(dense: DataFrame, weather: DataFrame, calendar: DataFrame) ->
 
 
 def add_tension_label(feat: DataFrame, cutoff: str) -> DataFrame:
-    """Label 'zone en tension' = demande future >= P90 de (zone, heure) calculé AVANT cutoff.
+    """Label de tension selon le P90 de la zone et de l'heure prédite."""
 
-    Le seuil est appris sur la période d'entraînement uniquement (pas de fuite vers le test).
-    """
-    train = feat.filter((F.col("slot_start") < F.lit(cutoff).cast("timestamp")) & F.col("y_demand").isNotNull())
-    thr = train.groupBy("zone", "hour").agg(F.expr("percentile_approx(y_demand, 0.9)").alias("p90_demand"))
-    return feat.join(F.broadcast(thr), ["zone", "hour"], "left").withColumn(
-        "tension",
-        (F.col("y_demand") >= F.greatest(F.col("p90_demand"), F.lit(5.0))).cast("int"),
+    target_hour = F.hour(
+        F.expr(f"slot_start + INTERVAL {HORIZON_SLOTS * SLOT_MINUTES} MINUTES")
+    )
+
+    train = (
+        feat.filter(
+            (F.col("slot_start") < F.lit(cutoff).cast("timestamp"))
+            & F.col("y_demand").isNotNull()
+        )
+        .withColumn("target_hour", target_hour)
+    )
+
+    thr = train.groupBy("zone", "target_hour").agg(
+        F.expr("percentile_approx(y_demand, 0.9)").alias("p90_demand")
+    )
+
+    return (
+        feat.withColumn("target_hour", target_hour)
+        .join(F.broadcast(thr), ["zone", "target_hour"], "left")
+        .withColumn(
+            "tension",
+            (
+                F.col("y_demand")
+                >= F.greatest(F.col("p90_demand"), F.lit(5.0))
+            ).cast("int"),
+        )
+        .drop("target_hour")
     )
 
 

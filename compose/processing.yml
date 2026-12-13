@@ -14,6 +14,9 @@ x-spark: &spark
     PII_SALT: ${PII_SALT}
     TRAIN_CUTOFF: ${TRAIN_CUTOFF}
     DATA_DIR: /opt/surgecity/data/raw
+    SPARK_CORES_MAX: ${SPARK_CORES_MAX:-2}
+    SPARK_EXECUTOR_MEMORY: ${SPARK_EXECUTOR_MEMORY:-1g}
+    SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-4g}
   volumes:
     - .:/opt/surgecity
     - ivy_cache:/opt/ivy
@@ -25,14 +28,16 @@ services:
     command: ["spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master"]
     ports: ["8080:8080", "7077:7077"]
 
+ 
   spark-worker:
     <<: *spark
     command: ["spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077",
-               "--cores", "4", "--memory", "6g", "--webui-port", "8081"]
+               "--cores", "2", "--memory", "3g", "--webui-port", "8081"]
     depends_on: [spark-master]
     deploy:
       resources:
-        limits: {memory: 7g}
+        limits: {memory: 4g}
+
 
   # Conteneur "client" : les jobs batch/ML sont lancés ici (à la main ou par Airflow).
   spark-client:

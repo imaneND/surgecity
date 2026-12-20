@@ -1,0 +1,1044 @@
+[
+  {
+    "layer": "bronze",
+    "table": "tlc_trips_batch",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Courses TLC Yellow brutes (fichiers Parquet), sans perte",
+    "columns": [
+      {
+        "name": "VendorID",
+        "type": "bigint"
+      },
+      {
+        "name": "tpep_pickup_datetime",
+        "type": "timestamp_ntz"
+      },
+      {
+        "name": "tpep_dropoff_datetime",
+        "type": "timestamp_ntz"
+      },
+      {
+        "name": "passenger_count",
+        "type": "double"
+      },
+      {
+        "name": "trip_distance",
+        "type": "double"
+      },
+      {
+        "name": "PULocationID",
+        "type": "bigint"
+      },
+      {
+        "name": "DOLocationID",
+        "type": "bigint"
+      },
+      {
+        "name": "payment_type",
+        "type": "bigint"
+      },
+      {
+        "name": "fare_amount",
+        "type": "double"
+      },
+      {
+        "name": "tip_amount",
+        "type": "double"
+      },
+      {
+        "name": "total_amount",
+        "type": "double"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "source_month",
+        "type": "string"
+      },
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      }
+    ]
+  },
+  {
+    "layer": "bronze",
+    "table": "tlc_trips_stream",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 30,
+    "description": "Messages JSON bruts Kafka tlc.trips + offsets",
+    "columns": [
+      {
+        "name": "value",
+        "type": "string"
+      },
+      {
+        "name": "topic",
+        "type": "string"
+      },
+      {
+        "name": "partition",
+        "type": "int"
+      },
+      {
+        "name": "offset",
+        "type": "bigint"
+      },
+      {
+        "name": "kafka_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "layer": "bronze",
+    "table": "cdc_raw",
+    "owner": "A",
+    "pii": "restricted",
+    "retention_days": 30,
+    "description": "Enveloppes Debezium brutes (colonnes d'identité exclues à la source)",
+    "columns": [
+      {
+        "name": "value",
+        "type": "string"
+      },
+      {
+        "name": "topic",
+        "type": "string"
+      },
+      {
+        "name": "partition",
+        "type": "int"
+      },
+      {
+        "name": "offset",
+        "type": "bigint"
+      },
+      {
+        "name": "kafka_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "layer": "bronze",
+    "table": "zones",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Référentiel zones TLC",
+    "columns": [
+      {
+        "name": "LocationID",
+        "type": "string"
+      },
+      {
+        "name": "Borough",
+        "type": "string"
+      },
+      {
+        "name": "Zone",
+        "type": "string"
+      },
+      {
+        "name": "service_zone",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      }
+    ]
+  },
+  {
+    "layer": "bronze",
+    "table": "weather",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Météo horaire Open-Meteo",
+    "columns": [
+      {
+        "name": "time",
+        "type": "string"
+      },
+      {
+        "name": "temperature_2m",
+        "type": "string"
+      },
+      {
+        "name": "precipitation",
+        "type": "string"
+      },
+      {
+        "name": "wind_speed_10m",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      }
+    ]
+  },
+  {
+    "layer": "bronze",
+    "table": "calendar",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Jours fériés",
+    "columns": [
+      {
+        "name": "date",
+        "type": "string"
+      },
+      {
+        "name": "is_holiday",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "trips_batch",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Courses nettoyées, typées, dédupliquées (chemin batch)",
+    "columns": [
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "vendor_id",
+        "type": "int"
+      },
+      {
+        "name": "pickup_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "dropoff_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "passenger_count",
+        "type": "int"
+      },
+      {
+        "name": "trip_distance",
+        "type": "double"
+      },
+      {
+        "name": "pu_zone",
+        "type": "int"
+      },
+      {
+        "name": "do_zone",
+        "type": "int"
+      },
+      {
+        "name": "payment_type",
+        "type": "int"
+      },
+      {
+        "name": "fare_amount",
+        "type": "double"
+      },
+      {
+        "name": "tip_amount",
+        "type": "double"
+      },
+      {
+        "name": "total_amount",
+        "type": "double"
+      },
+      {
+        "name": "trip_minutes",
+        "type": "double"
+      },
+      {
+        "name": "trip_id",
+        "type": "string"
+      },
+      {
+        "name": "pickup_date",
+        "type": "date"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "trips_speed",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 90,
+    "description": "Courses nettoyées (chemin speed)",
+    "columns": [
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "vendor_id",
+        "type": "int"
+      },
+      {
+        "name": "pickup_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "dropoff_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "passenger_count",
+        "type": "int"
+      },
+      {
+        "name": "trip_distance",
+        "type": "double"
+      },
+      {
+        "name": "pu_zone",
+        "type": "int"
+      },
+      {
+        "name": "do_zone",
+        "type": "int"
+      },
+      {
+        "name": "payment_type",
+        "type": "int"
+      },
+      {
+        "name": "fare_amount",
+        "type": "double"
+      },
+      {
+        "name": "tip_amount",
+        "type": "double"
+      },
+      {
+        "name": "total_amount",
+        "type": "double"
+      },
+      {
+        "name": "trip_minutes",
+        "type": "double"
+      },
+      {
+        "name": "trip_id",
+        "type": "string"
+      },
+      {
+        "name": "pickup_date",
+        "type": "date"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "zones",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Zones TLC typées avec arrondissement",
+    "columns": [
+      {
+        "name": "zone",
+        "type": "int"
+      },
+      {
+        "name": "borough",
+        "type": "string"
+      },
+      {
+        "name": "zone_name",
+        "type": "string"
+      },
+      {
+        "name": "service_zone",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "weather",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Météo horaire typée",
+    "columns": [
+      {
+        "name": "hour_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "temperature_2m",
+        "type": "double"
+      },
+      {
+        "name": "precipitation",
+        "type": "double"
+      },
+      {
+        "name": "wind_speed_10m",
+        "type": "double"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "calendar",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Calendrier typé",
+    "columns": [
+      {
+        "name": "slot_date",
+        "type": "date"
+      },
+      {
+        "name": "is_holiday",
+        "type": "int"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "bookings",
+    "owner": "A",
+    "pii": "pseudonymised",
+    "retention_days": 180,
+    "description": "Réservations (CDC), clés pseudonymisées",
+    "columns": [
+      {
+        "name": "booking_id",
+        "type": "bigint"
+      },
+      {
+        "name": "passenger_key",
+        "type": "string"
+      },
+      {
+        "name": "driver_key",
+        "type": "string"
+      },
+      {
+        "name": "pickup_zone",
+        "type": "bigint"
+      },
+      {
+        "name": "dropoff_zone",
+        "type": "bigint"
+      },
+      {
+        "name": "requested_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "surge_multiplier",
+        "type": "double"
+      },
+      {
+        "name": "fare_estimate",
+        "type": "double"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "cdc_op",
+        "type": "string"
+      },
+      {
+        "name": "cdc_ts_ms",
+        "type": "bigint"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "passengers",
+    "owner": "A",
+    "pii": "pseudonymised",
+    "retention_days": 180,
+    "description": "Passagers : clé pseudonymisée + tranche d'âge",
+    "columns": [
+      {
+        "name": "passenger_key",
+        "type": "string"
+      },
+      {
+        "name": "age_band",
+        "type": "string"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "cdc_op",
+        "type": "string"
+      },
+      {
+        "name": "cdc_ts_ms",
+        "type": "bigint"
+      }
+    ]
+  },
+  {
+    "layer": "silver",
+    "table": "drivers",
+    "owner": "A",
+    "pii": "pseudonymised",
+    "retention_days": 180,
+    "description": "Chauffeurs : clé pseudonymisée + zone d'attache",
+    "columns": [
+      {
+        "name": "driver_key",
+        "type": "string"
+      },
+      {
+        "name": "home_zone",
+        "type": "bigint"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "cdc_op",
+        "type": "string"
+      },
+      {
+        "name": "cdc_ts_ms",
+        "type": "bigint"
+      }
+    ]
+  },
+  {
+    "layer": "quarantine",
+    "table": "trips_batch",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 30,
+    "description": "Courses rejetées (batch) avec motif",
+    "columns": [
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "vendor_id",
+        "type": "int"
+      },
+      {
+        "name": "pickup_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "dropoff_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "passenger_count",
+        "type": "int"
+      },
+      {
+        "name": "trip_distance",
+        "type": "double"
+      },
+      {
+        "name": "pu_zone",
+        "type": "int"
+      },
+      {
+        "name": "do_zone",
+        "type": "int"
+      },
+      {
+        "name": "payment_type",
+        "type": "int"
+      },
+      {
+        "name": "fare_amount",
+        "type": "double"
+      },
+      {
+        "name": "tip_amount",
+        "type": "double"
+      },
+      {
+        "name": "total_amount",
+        "type": "double"
+      },
+      {
+        "name": "trip_minutes",
+        "type": "double"
+      },
+      {
+        "name": "trip_id",
+        "type": "string"
+      },
+      {
+        "name": "pickup_date",
+        "type": "date"
+      },
+      {
+        "name": "reject_reason",
+        "type": "string"
+      },
+      {
+        "name": "quarantined_at",
+        "type": "timestamp"
+      }
+    ]
+  },
+  {
+    "layer": "quarantine",
+    "table": "trips_speed",
+    "owner": "A",
+    "pii": "none",
+    "retention_days": 30,
+    "description": "Courses rejetées (speed) avec motif",
+    "columns": [
+      {
+        "name": "ingested_at",
+        "type": "timestamp"
+      },
+      {
+        "name": "vendor_id",
+        "type": "int"
+      },
+      {
+        "name": "pickup_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "dropoff_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "passenger_count",
+        "type": "int"
+      },
+      {
+        "name": "trip_distance",
+        "type": "double"
+      },
+      {
+        "name": "pu_zone",
+        "type": "int"
+      },
+      {
+        "name": "do_zone",
+        "type": "int"
+      },
+      {
+        "name": "payment_type",
+        "type": "int"
+      },
+      {
+        "name": "fare_amount",
+        "type": "double"
+      },
+      {
+        "name": "tip_amount",
+        "type": "double"
+      },
+      {
+        "name": "total_amount",
+        "type": "double"
+      },
+      {
+        "name": "trip_minutes",
+        "type": "double"
+      },
+      {
+        "name": "trip_id",
+        "type": "string"
+      },
+      {
+        "name": "pickup_date",
+        "type": "date"
+      },
+      {
+        "name": "reject_reason",
+        "type": "string"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      },
+      {
+        "name": "quarantined_at",
+        "type": "timestamp"
+      }
+    ]
+  },
+  {
+    "layer": "gold",
+    "table": "demand_batch",
+    "owner": "B",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Demande par zone et créneau 15 min (batch)",
+    "columns": [
+      {
+        "name": "zone",
+        "type": "int"
+      },
+      {
+        "name": "slot_start",
+        "type": "timestamp"
+      },
+      {
+        "name": "demand",
+        "type": "int"
+      },
+      {
+        "name": "avg_fare",
+        "type": "double"
+      },
+      {
+        "name": "avg_distance",
+        "type": "double"
+      },
+      {
+        "name": "avg_minutes",
+        "type": "double"
+      }
+    ]
+  },
+  {
+    "layer": "gold",
+    "table": "demand_speed",
+    "owner": "B",
+    "pii": "none",
+    "retention_days": 90,
+    "description": "Demande par zone et créneau 15 min (speed)",
+    "columns": [
+      {
+        "name": "zone",
+        "type": "int"
+      },
+      {
+        "name": "slot_start",
+        "type": "timestamp"
+      },
+      {
+        "name": "demand",
+        "type": "int"
+      },
+      {
+        "name": "avg_fare",
+        "type": "double"
+      },
+      {
+        "name": "avg_distance",
+        "type": "double"
+      },
+      {
+        "name": "avg_minutes",
+        "type": "double"
+      },
+      {
+        "name": "processed_at",
+        "type": "timestamp"
+      }
+    ]
+  },
+  {
+    "layer": "gold",
+    "table": "demand_serving",
+    "owner": "B",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Réconciliation Lambda batch + speed",
+    "columns": [
+      {
+        "name": "zone",
+        "type": "int"
+      },
+      {
+        "name": "slot_start",
+        "type": "timestamp"
+      },
+      {
+        "name": "demand",
+        "type": "int"
+      },
+      {
+        "name": "origin",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "layer": "gold",
+    "table": "features",
+    "owner": "B",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Features ML (lags, météo, calendrier) + labels",
+    "columns": [
+      {
+        "name": "zone",
+        "type": "int"
+      },
+      {
+        "name": "slot_start",
+        "type": "timestamp"
+      },
+      {
+        "name": "demand",
+        "type": "int"
+      },
+      {
+        "name": "lag_1",
+        "type": "int"
+      },
+      {
+        "name": "lag_2",
+        "type": "int"
+      },
+      {
+        "name": "lag_4",
+        "type": "int"
+      },
+      {
+        "name": "lag_96",
+        "type": "int"
+      },
+      {
+        "name": "roll_mean_4",
+        "type": "double"
+      },
+      {
+        "name": "roll_mean_16",
+        "type": "double"
+      },
+      {
+        "name": "y_demand",
+        "type": "int"
+      },
+      {
+        "name": "hour",
+        "type": "int"
+      },
+      {
+        "name": "dow",
+        "type": "int"
+      },
+      {
+        "name": "is_weekend",
+        "type": "int"
+      },
+      {
+        "name": "is_holiday",
+        "type": "int"
+      },
+      {
+        "name": "temperature_2m",
+        "type": "double"
+      },
+      {
+        "name": "precipitation",
+        "type": "double"
+      },
+      {
+        "name": "wind_speed_10m",
+        "type": "double"
+      },
+      {
+        "name": "p90_demand",
+        "type": "int"
+      },
+      {
+        "name": "tension",
+        "type": "int"
+      }
+    ]
+  },
+  {
+    "layer": "gold",
+    "table": "cube_demand",
+    "owner": "B",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "Cube Spark SQL borough x heure x jour x météo",
+    "columns": [
+      {
+        "name": "borough",
+        "type": "string"
+      },
+      {
+        "name": "hour",
+        "type": "int"
+      },
+      {
+        "name": "dow",
+        "type": "int"
+      },
+      {
+        "name": "weather",
+        "type": "string"
+      },
+      {
+        "name": "total_trips",
+        "type": "bigint"
+      },
+      {
+        "name": "avg_trips_per_slot",
+        "type": "double"
+      },
+      {
+        "name": "nb_slots",
+        "type": "bigint"
+      },
+      {
+        "name": "grouping_level",
+        "type": "bigint"
+      }
+    ]
+  },
+  {
+    "layer": "gold",
+    "table": "booking_kpis",
+    "owner": "B",
+    "pii": "none",
+    "retention_days": 365,
+    "description": "KPI réservations par zone et heure",
+    "columns": [
+      {
+        "name": "zone",
+        "type": "bigint"
+      },
+      {
+        "name": "hour_ts",
+        "type": "timestamp"
+      },
+      {
+        "name": "bookings",
+        "type": "bigint"
+      },
+      {
+        "name": "cancelled",
+        "type": "bigint"
+      },
+      {
+        "name": "avg_surge",
+        "type": "double"
+      },
+      {
+        "name": "cancel_rate",
+        "type": "double"
+      }
+    ]
+  },
+  {
+    "layer": "gold",
+    "table": "predictions",
+    "owner": "B",
+    "pii": "none",
+    "retention_days": 90,
+    "description": "Prévisions +30 min, proba de tension, surge",
+    "columns": [
+      {
+        "name": "zone",
+        "type": "int"
+      },
+      {
+        "name": "slot_start",
+        "type": "timestamp"
+      },
+      {
+        "name": "pred_demand",
+        "type": "double"
+      },
+      {
+        "name": "tension_prob",
+        "type": "double"
+      },
+      {
+        "name": "target_slot",
+        "type": "timestamp"
+      },
+      {
+        "name": "tension_flag",
+        "type": "boolean"
+      },
+      {
+        "name": "surge_multiplier",
+        "type": "double"
+      },
+      {
+        "name": "scored_at",
+        "type": "timestamp"
+      }
+    ]
+  }
+]

@@ -1,74 +1,32 @@
 {
   "uid": "surgecity-rt",
-  "title": "SurgeCity - Temps réel",
+  "title": "SurgeCity — Pilotage temps réel",
   "schemaVersion": 39,
-  "version": 1,
-  "refresh": "5s",
+  "version": 2,
+  "editable": true,
+  "refresh": "10s",
   "time": {
-    "from": "now-6h",
+    "from": "now-3h",
     "to": "now"
   },
   "tags": [
     "surgecity"
   ],
+  "timezone": "browser",
   "panels": [
     {
       "id": 1,
-      "type": "timeseries",
-      "title": "Courses traitées par lot (temps réel, horloge murale)",
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 0
+      "type": "stat",
+      "title": "Verdict Great Expectations (dernier lot)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
       },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving"
-          },
-          "format": "time_series",
-          "rawQuery": true,
-          "editorMode": "code",
-          "rawSql": "SELECT ts AS time, rows_in AS \"lignes reçues\", rows_rejected AS \"rejetées\" FROM quality_metrics WHERE pipeline='speed' AND $__timeFilter(ts) ORDER BY ts"
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "type": "timeseries",
-      "title": "Taux de conformité Great Expectations (%)",
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 0
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "grafana-postgresql-datasource",
-            "uid": "serving"
-          },
-          "format": "time_series",
-          "rawQuery": true,
-          "editorMode": "code",
-          "rawSql": "SELECT ts AS time, ge_success_pct AS \"conformité GE\" FROM quality_metrics WHERE $__timeFilter(ts) ORDER BY ts"
-        }
-      ]
-    },
-    {
-      "id": 3,
-      "type": "table",
-      "title": "Top 10 zones en tension (prévision +30 min)",
-      "gridPos": {
-        "h": 8,
-        "w": 12,
         "x": 0,
-        "y": 8
+        "y": 0,
+        "w": 6,
+        "h": 4
       },
       "targets": [
         {
@@ -80,45 +38,247 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT zone, round(tension_prob::numeric,2) AS proba_tension, round(pred_demand::numeric,1) AS demande_prevue, surge_multiplier AS surge FROM predictions WHERE target_slot=(SELECT max(target_slot) FROM predictions) ORDER BY tension_prob DESC LIMIT 10"
+          "rawSql": "SELECT CASE WHEN ge_success THEN 1 ELSE 0 END AS verdict FROM quality_metrics ORDER BY ts DESC LIMIT 1"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "Réussi",
+                  "color": "green",
+                  "index": 0
+                },
+                "0": {
+                  "text": "Échec",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
     },
     {
-      "id": 4,
-      "type": "timeseries",
-      "title": "Retard de consommation Kafka (lag)",
+      "id": 2,
+      "type": "stat",
+      "title": "Taux de rejet — flux (%)",
       "datasource": {
-        "type": "prometheus",
-        "uid": "prom"
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 8
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
       },
       "targets": [
         {
           "refId": "A",
           "datasource": {
-            "type": "prometheus",
-            "uid": "prom"
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving"
           },
-          "expr": "sum(kafka_consumergroup_lag) by (topic)",
-          "legendFormat": "{{topic}}"
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT 100.0*sum(rows_rejected)/NULLIF(sum(rows_in),0) AS rejet FROM quality_metrics WHERE pipeline='speed'"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 3
+              },
+              {
+                "color": "red",
+                "value": 8
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Écart batch / speed (courses par créneau)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT mean_abs_diff AS ecart FROM reconciliation_metrics ORDER BY ts DESC LIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Courses traitées par le flux",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT COALESCE(sum(rows_in),0) AS courses FROM quality_metrics WHERE pipeline='speed'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
     },
     {
       "id": 5,
       "type": "timeseries",
-      "title": "Demande totale par créneau 15 min (temps d'événement : période rejouée)",
+      "title": "Lignes traitées par lot (flux)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
+      },
       "gridPos": {
-        "h": 8,
-        "w": 24,
         "x": 0,
-        "y": 16
+        "y": 4,
+        "w": 12,
+        "h": 8
       },
       "targets": [
         {
@@ -130,9 +290,168 @@
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT slot_start AS time, sum(demand) AS demande FROM demand_realtime GROUP BY 1 ORDER BY 1"
+          "rawSql": "SELECT ts AS time, rows_in AS \"reçues\", rows_rejected AS \"rejetées\" FROM quality_metrics WHERE pipeline='speed' AND $__timeFilter(ts) ORDER BY ts"
         }
-      ]
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Rejets (%) et conformité GE (%) par lot",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT ts AS time, 100.0*rows_rejected/NULLIF(rows_in,0) AS \"rejet %\", ge_success_pct AS \"conformité GE %\" FROM quality_metrics WHERE pipeline='speed' AND $__timeFilter(ts) ORDER BY ts"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Top 10 des zones en tension (prévision à +30 min)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 14,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT z.zone_name AS \"Zone\", z.borough AS \"Arrondissement\", round(p.tension_prob::numeric,2) AS \"Proba tension\", round(p.pred_demand::numeric,1) AS \"Demande prévue\", p.surge_multiplier AS \"Surge\" FROM predictions p JOIN zones z ON z.zone=p.zone WHERE p.target_slot=(SELECT max(target_slot) FROM predictions) AND p.pred_demand>=5 ORDER BY p.tension_prob DESC LIMIT 10"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Proba tension"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.6
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.8
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "Demande par heure de la journée (période rejouée)",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "serving"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 12,
+        "w": 10,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "serving"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT lpad(extract(hour from slot_start)::int::text,2,'0') AS \"heure\", sum(demand) AS \"courses\" FROM demand_serving WHERE origin='speed' GROUP BY 1 ORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "xField": "heure",
+        "legend": {
+          "displayMode": "hidden"
+        },
+        "showValue": "never"
+      }
     }
   ]
 }

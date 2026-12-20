@@ -38,7 +38,7 @@
           "format": "table",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT CASE WHEN ge_success THEN 1 ELSE 0 END AS verdict FROM quality_metrics ORDER BY ts DESC LIMIT 1"
+          "rawSql": "SELECT CASE WHEN ge_success THEN 1 ELSE 0 END AS verdict FROM quality_metrics WHERE pipeline='speed' ORDER BY ts DESC LIMIT 1"
         }
       ],
       "fieldConfig": {
@@ -307,7 +307,7 @@
     {
       "id": 6,
       "type": "timeseries",
-      "title": "Rejets (%) et conformité GE (%) par lot",
+      "title": "Rejets (%) et attentes GX réussies (%) par lot",
       "datasource": {
         "type": "grafana-postgresql-datasource",
         "uid": "serving"
@@ -328,7 +328,7 @@
           "format": "time_series",
           "rawQuery": true,
           "editorMode": "code",
-          "rawSql": "SELECT ts AS time, 100.0*rows_rejected/NULLIF(rows_in,0) AS \"rejet %\", ge_success_pct AS \"conformité GE %\" FROM quality_metrics WHERE pipeline='speed' AND $__timeFilter(ts) ORDER BY ts"
+          "rawSql": "SELECT ts AS time, 100.0*rows_rejected/NULLIF(rows_in,0) AS \"rejet %\", ge_success_pct AS \"attentes GX réussies (%)\" FROM quality_metrics WHERE pipeline='speed' AND $__timeFilter(ts) ORDER BY ts"
         }
       ],
       "fieldConfig": {
